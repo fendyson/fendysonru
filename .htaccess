@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# 1. Убираем .html из адресной строки (редирект с /secret.html на /secret)
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# 2. Открываем соответствующий .html файл, если запрос пришел без расширения
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^(.*)$ $1.html [L]
