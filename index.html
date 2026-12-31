@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fendyson</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="hud-page">
+  <div class="hud-shell">
+    <!-- Верхняя строка телеметрии -->
+    <header class="hud-topbar">
+      <div class="hud-sys-id">SYS // FENDYSON.RU</div>
+      <div class="hud-air-status" id="air-status">
+        <span class="air-led" id="status-dot"></span>
+        <span id="status-text">OFFLINE // STANDBY</span>
+      </div>
+      <nav class="hud-nav">
+        <a href="links.html">[ ВСЕ ССЫЛКИ ]</a>
+        <a href="https://twitch.tv" target="_blank" rel="noopener noreferrer">[ TWITCH ]</a>
+        <a href="https://t.me" target="_blank" rel="noopener noreferrer">[ TG ]</a>
+      </nav>
+    </header>
+
+    <!-- Основная сетка HUD -->
+    <div class="hud-grid">
+      <!-- Левый главный модуль -->
+      <main class="hud-main">
+        <div class="hud-label">01 // PROFILE_OVERVIEW</div>
+        
+        <div class="hud-identity">
+          <img src="images/avatar.jpg" alt="AVATAR" class="hud-avatar" onerror="this.style.display='none'" />
+          <div>
+            <h1 class="hud-title">FENDYSON</h1>
+            <p class="hud-tagline">Там сям туда сюда чета делаю — эфиры на твиче и всякая движуха.</p>
+          </div>
+        </div>
+
+        <!-- Эфирный монитор (появляется во время стрима или в TEST_MODE) -->
+        <div class="hud-monitor" id="stream-box" style="display: none;">
+          <div class="hud-monitor-bar">
+            <span class="rec-badge">● ON AIR</span>
+            <span>CH_01: TWITCH.TV/FENDYSON</span>
+          </div>
+          <div class="hud-screen" id="stream-aspect">
+            <iframe id="twitch-iframe" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <!-- Тактические кнопки -->
+        <div class="hud-actions">
+          <a href="links.html" class="hud-btn hud-btn-accent">
+            <span>ВСЕ ПЛОЩАДКИ И ССЫЛКИ</span>
+            <span class="hud-arrow">→</span>
+          </a>
+          <a href="https://twitch.tv" class="hud-btn" target="_blank" rel="noopener noreferrer">
+            <span>КАНАЛ НА TWITCH</span>
+            <span class="hud-arrow">↗</span>
+          </a>
+        </div>
+      </main>
+
+      <!-- Правая колонка: лог из ТГ и прямой канал связи -->
+      <aside class="hud-sidebar">
+        <!-- Модуль 02: Лента Telegram -->
+        <section class="hud-panel">
+          <div class="hud-panel-head">
+            <span class="hud-label" style="margin:0;">02 // TG_FEED</span>
+            <a href="https://t.me" class="hud-ext-link" target="_blank" rel="noopener noreferrer">@FENDYSONSTREAM ↗</a>
+          </div>
+          <div class="hud-feed" id="tg-posts">
+            <div class="hud-feed-empty" id="tg-placeholder">ОЖИДАНИЕ ДАННЫХ КАНАЛА...</div>
+          </div>
+        </section>
+
+        <!-- Модуль 03: Прямая связь -->
+        <section class="hud-panel">
+          <div class="hud-label">03 // DIRECT_LINK</div>
+          <p class="hud-small-text">Идеи, коллабы и вопросы — напрямую в личку через бота.</p>
+          <a href="https://t.me" class="hud-btn hud-btn-full" target="_blank" rel="noopener noreferrer">
+            <span>НАПИСАТЬ @FENDYSON_BOT</span>
+            <span class="hud-arrow">↗</span>
+          </a>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Нижняя строка -->
+    <footer class="hud-footer">
+      <span>LOC: RU // UTC+3</span>
+      <span>BUILD 2026</span>
+    </footer>
+  </div>
+
+  <script>
+    const YOUR_DOMAIN = 'fendyson.ru';
+    const TWITCH_CHANNEL = 'fendyson';
+    const TG_CHANNEL = 'fendysonstream';
+
+    // Поменяйте на false перед загрузкой на хостинг, чтобы плеер появлялся только во время стрима
+    const TEST_MODE = true;
+
+    function showStreamPlayer() {
+      const streamBox = document.getElementById('stream-box');
+      const streamAspect = document.getElementById('stream-aspect');
+      const iframe = document.getElementById('twitch-iframe');
+      const airStatus = document.getElementById('air-status');
+      const statusText = document.getElementById('status-text');
+
+      streamBox.style.display = 'block';
+      airStatus.classList.add('is-live');
+      statusText.textContent = 'ON AIR // TWITCH LIVE';
+
+      if (window.location.protocol === 'file:') {
+        streamAspect.innerHTML = `
+          <div class="hud-test-screen">
+            <div class="hud-test-code">[ SIGNAL_READY // TWITCH.TV/${TWITCH_CHANNEL.toUpperCase()} ]</div>
+            <div class="hud-test-sub">Плеер запустится автоматически после загрузки на https://${YOUR_DOMAIN}</div>
+          </div>
+        `;
+      } else {
+        iframe.src = 'https://player.' + 'twitch.tv/?channel=' + TWITCH_CHANNEL + '&parent=' + YOUR_DOMAIN + '&parent=www.' + YOUR_DOMAIN + '&muted=true';
+      }
+    }
+
+    async function checkTwitchStream() {
+      if (TEST_MODE) {
+        showStreamPlayer();
+        return;
+      }
+      try {
+        const res = await fetch('https://decapi.me' + '/twitch/uptime/' + TWITCH_CHANNEL);
+        const text = await res.text();
+        if (text && !text.toLowerCase().includes('offline') && !text.toLowerCase().includes('error')) {
+          showStreamPlayer();
+        }
+      } catch (e) {}
+    }
+
+    async function loadTelegramPosts() {
+      const container = document.getElementById('tg-posts');
+      const placeholder = document.getElementById('tg-placeholder');
+
+      try {
+        const res = await fetch('tg.php');
+        const posts = await res.json();
+
+        if (Array.isArray(posts) && posts.length > 0) {
+          if (placeholder) placeholder.remove();
+
+          posts.forEach((post, index) => {
+            let cleanText = post.text;
+            if (cleanText.length > 120) cleanText = cleanText.slice(0, 120) + '...';
+
+            let dateStr = 'LOG_0' + (index + 1);
+            if (post.date) {
+              const d = new Date(post.date);
+              dateStr = d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' // ' +
+                        d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            const postEl = document.createElement('a');
+            postEl.href = post.link;
+            postEl.target = '_blank';
+            postEl.rel = 'noopener noreferrer';
+            postEl.className = 'hud-log-item';
+            postEl.innerHTML = `
+              <div class="hud-log-meta">${dateStr}</div>
+              <div class="hud-log-text">${cleanText}</div>
+            `;
+            container.appendChild(postEl);
+          });
+        } else if (placeholder) {
+          placeholder.textContent = 'СВЕЖИЕ АНОНСЫ В КАНАЛЕ @' + TG_CHANNEL.toUpperCase();
+        }
+      } catch (e) {
+        if (placeholder) {
+          placeholder.textContent = 'СВЕЖИЕ АНОНСЫ В КАНАЛЕ @' + TG_CHANNEL.toUpperCase();
+        }
+      }
+    }
+
+    checkTwitchStream();
+    loadTelegramPosts();
+  </script>
+</body>
+</html>
